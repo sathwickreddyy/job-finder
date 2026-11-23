@@ -6,6 +6,7 @@
 - [Résumé rewrite checks rule](resume-rewrite-checks-rule.md) — score every rewrite with local scorer + ResumeNext + resume-ats-optimizer vs exact JD
 - [Résumé revisions by agent](resume-revisions-by-agent.md) — Claude Code/Codex revise via JobOps API; ask gaps in agent chat, not portal; say current vs revised
 - [Master wording résumé-ready](master-wording-resume-ready.md) — no internal team/program names in master bullets; context only in revision reason
+- [Ask which points before drafting](ask-which-points-before-drafting.md) — too much evidence → show ranked points with ATS/impression reasons; user picks before drafting
 - [Amazon excluded claims](amazon-excluded-claims.md) — no RAG/shopping assistant; 10K TPS is org context, not "built"; alarms plural
 - [Confirmed work skills](confirmed-work-skills.md) — MongoDB, Spark used at work; Kotlin, Micronaut not (2026-11-03)
 - [Fill forms without asking](fill-forms-without-asking.md) — fill from résumé + JobOps profile; ask only for facts stored nowhere
