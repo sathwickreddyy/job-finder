@@ -9,6 +9,7 @@ import {
   istDaysBetween,
 } from "./dates";
 import { laneHref } from "./navigation";
+import { newestApplicationFirst } from "./order";
 import {
   historyTone,
   isOutreach,
@@ -62,7 +63,7 @@ export type LaneSource = Pick<
   | "typicalRounds"
   | "postedAt"
 > &
-  Partial<Pick<ApplicationRecord, "requisition">>;
+  Partial<Pick<ApplicationRecord, "requisition" | "createdAt">>;
 export type StatusTone =
   "preparing" | "applied" | "quiet" | "interviewing" | "offer" | "rejected" | "closed";
 export type LaneStatus = { tone: StatusTone; label: string };
@@ -368,7 +369,8 @@ const groupRank: Record<LaneGroup, number> = { needs: 0, active: 1, closed: 2 };
 
 /**
  * One lane per company key (or per application with `by: "application"`), sorted needs →
- * active → closed (spec §2.5). Previous jobs are history and never get a lane.
+ * active → closed (spec §2.5). Application lanes use newest application dates first;
+ * the Applications view keeps its status sections. Previous jobs never get a lane.
  */
 export function buildLanes(input: {
   records: LaneSource[];
@@ -379,7 +381,9 @@ export function buildLanes(input: {
 }): Lane[] {
   const { now } = input;
   const byKey = new Map<string, LaneSource[]>();
-  for (const record of input.records) {
+  const recordsByDate =
+    input.by === "application" ? [...input.records].sort(newestApplicationFirst) : input.records;
+  for (const record of recordsByDate) {
     if (record.source === "PREVIOUS_JOB") continue;
     const key = input.by === "application" ? record.id : record.companyKey;
     byKey.set(key, [...(byKey.get(key) ?? []), record]);
@@ -443,6 +447,7 @@ export function buildLanes(input: {
       lastActivity: Math.max(0, ...records.map(activityOf)),
     });
   }
+  if (input.by === "application") return lanes;
   return lanes.sort(
     (a, b) =>
       groupRank[a.group] - groupRank[b.group] ||

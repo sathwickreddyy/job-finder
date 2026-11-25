@@ -39,6 +39,7 @@ export type ApplicationRecord = Omit<QueueRecord, "events" | "rounds" | "linkedM
   jobUrl: string;
   applicationUrl: string | null;
   notes: string;
+  createdAt: Date;
   appliedAt: Date | null;
   resumeVersionId: string | null;
   resume: { id: string; filename: string; label: string } | null;
@@ -162,6 +163,7 @@ export async function readApplications() {
       status: app.status,
       contact: typeof recipient === "string" ? recipient : null,
       sentAt,
+      createdAt: app.createdAt,
       appliedAt: app.appliedAt,
       nextActionAt: app.nextActionAt,
       nextActionNote: app.nextActionNote,

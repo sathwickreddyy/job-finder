@@ -175,13 +175,13 @@ type ListProps = {
   namedSteps?: Record<string, NamedStep[]>;
 };
 
-/** Every record stays visible in one list, next actions first. */
+/** Every record stays visible in one list, newest application dates first. */
 export function MobileApplicationList({ lanes, journeys, namedSteps = {} }: ListProps) {
   return (
     <div className="space-y-4" data-testid="mobile-applications">
       <p className="m-0 flex justify-between gap-3 px-1 text-xs text-muted-foreground">
         <span>{lanes.length} applications</span>
-        <span>Next actions first</span>
+        <span>Newest first</span>
       </p>
       <ul className="m-0 grid list-none gap-3 p-0">
         {lanes.map((lane) => (
@@ -207,7 +207,7 @@ const isPhone = () => window.matchMedia("(max-width: 767px)").matches;
 
 /**
  * Applications as journeys (spec §4), one row per application in Needs you, Waiting on them
- * and Closed. A row links to its application on the company page.
+ * and Closed, newest first within each section. A row links to its application on the company page.
  */
 export function ApplicationList({ lanes, journeys, namedSteps = {} }: ListProps) {
   const phone = useSyncExternalStore(subscribePhone, isPhone, () => false);

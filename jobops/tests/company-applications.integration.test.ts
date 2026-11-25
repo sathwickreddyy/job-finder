@@ -170,6 +170,30 @@ describe.skipIf(!dbTests)("company applications", () => {
     expect(rows.map((row) => row.record.requisition)).toEqual(["JB-1", null]);
   });
 
+  it("places unsent records by creation date among submitted applications", async () => {
+    const oldDraft = await application("Old unsent role", {
+      status: "PREPARING",
+      appliedAt: null,
+      createdAt: new Date("2026-11-01T05:00:00Z"),
+    });
+    const newDraft = await application("New unsent role", {
+      status: "PREPARING",
+      appliedAt: null,
+      createdAt: new Date("2026-11-15T05:00:00Z"),
+    });
+    try {
+      const { rows } = await readCompanyApplications(key, {}, now);
+      expect(rows.map((row) => row.record.role)).toEqual([
+        "New unsent role",
+        "Newer role",
+        "Older role",
+        "Old unsent role",
+      ]);
+    } finally {
+      await db.delete(applications).where(inArray(applications.id, [oldDraft.id, newDraft.id]));
+    }
+  });
+
   it("gives each application only its own mail and steps", async () => {
     const { rows } = await readCompanyApplications(key, {}, now);
     const [newer, older] = rows;

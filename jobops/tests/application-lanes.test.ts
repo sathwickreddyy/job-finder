@@ -471,6 +471,40 @@ describe("lanes per application", () => {
   const byApplication = (records: LaneSource[], pending: PendingMail[] = []) =>
     buildLanes({ records, items: [], pending, now: NOW, by: "application" });
 
+  it("orders applications by their own dates even when an older one has newer mail", () => {
+    const older = record({
+      sentAt: at("2026-09-28T10:00:00"),
+      linkedMail: [
+        {
+          id: uid(),
+          subject: "Update",
+          classification: "FOLLOW_UP",
+          receivedAt: at("2026-10-03T10:00:00"),
+          attentionState: "OPEN",
+        },
+      ],
+    });
+    const newer = record({ sentAt: at("2026-10-02T10:00:00") });
+    expect(byApplication([older, newer]).map((lane) => lane.leadId)).toEqual([newer.id, older.id]);
+  });
+
+  it("uses creation dates for unsent records instead of pinning every draft first", () => {
+    const olderDraft = Object.assign(
+      record({ sentAt: null, phase: "Preparing", status: "PREPARING" }),
+      { createdAt: at("2026-09-25T10:00:00") },
+    );
+    const newerDraft = Object.assign(
+      record({ sentAt: null, phase: "Preparing", status: "PREPARING" }),
+      { createdAt: at("2026-10-03T10:00:00") },
+    );
+    const submitted = record({ sentAt: at("2026-10-02T10:00:00") });
+    expect(byApplication([olderDraft, submitted, newerDraft]).map((lane) => lane.leadId)).toEqual([
+      newerDraft.id,
+      submitted.id,
+      olderDraft.id,
+    ]);
+  });
+
   it("one lane per application when grouped by application", () => {
     const a = record({
       company: "Northstar",

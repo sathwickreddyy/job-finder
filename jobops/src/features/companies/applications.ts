@@ -7,6 +7,7 @@ import { indiaDate } from "@/features/applications/dates";
 import { namedStepsOf, type NamedStep } from "@/features/applications/named-steps";
 import { availableOutcomes, recordStateFrom, type OutcomeId } from "@/features/applications/phase";
 import { readApplications, type ApplicationRecord } from "@/features/applications/read";
+import { newestApplicationFirst } from "@/features/applications/order";
 import { listRoundQuestions } from "@/features/interviews/questions";
 import { lastActivityOf, type LastActivity } from "@/features/companies/last-activity";
 import { PREVIOUS_JOB } from "@/features/companies/previous-job";
@@ -149,7 +150,8 @@ async function versionChoices() {
 }
 
 /**
- * One company's applications, newest applied first, each with its own mail, steps and rounds,
+ * One company's applications, newest application date first (creation date when unsent),
+ * each with its own mail, steps and rounds,
  * plus the company mail that belongs to no application. The cursor pages only the open row.
  */
 export async function readCompanyApplications(
@@ -171,12 +173,7 @@ export async function readCompanyApplications(
   const { records } = await readApplications();
   const own = records
     .filter((record) => record.companyKey === companyKey && record.source !== PREVIOUS_JOB)
-    // Unsent records have no date yet and come first, as the newest thing to act on.
-    .sort(
-      (a, b) =>
-        (b.sentAt?.getTime() ?? Infinity) - (a.sentAt?.getTime() ?? Infinity) ||
-        a.id.localeCompare(b.id),
-    );
+    .sort(newestApplicationFirst);
   const noApplication = [isNull(mailMessages.linkedApplicationId)];
   // One mail context serves the tray, the handled page and the first-page re-read below.
   const mailContext = await loadMailContext();
