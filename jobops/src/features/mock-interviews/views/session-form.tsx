@@ -3,7 +3,7 @@ import { useId, useState, useTransition } from "react";
 import { X } from "lucide-react";
 import { Button } from "@/components/ui";
 import { Modal } from "@/components/ui/modal";
-import { useLeaveGuard } from "@/features/applications/views/page/notes-editor";
+import { useMockLeaveGuard } from "../use-leave-guard";
 import { saveMockSession, type MockActionState } from "../actions";
 import { toISTInput } from "../time";
 import { kindLabels, mockKinds, mockStatuses, statusLabels, type MockSession } from "../types";
@@ -33,7 +33,7 @@ export function SessionForm({
   const dirty = (Object.keys(draft) as (keyof typeof draft)[]).some(
     (key) => draft[key] !== baseline[key],
   );
-  useLeaveGuard(dirty);
+  useMockLeaveGuard(dirty, busy);
   const close = () => {
     if (!busy && (!dirty || window.confirm("Discard unsaved mock interview changes?"))) onClose();
   };

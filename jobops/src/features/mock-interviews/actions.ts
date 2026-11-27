@@ -41,12 +41,17 @@ export async function saveMockQuestion(
     const id = formString(form, "id");
     const sessionId = formString(form, "sessionId");
     // Preserve the user's text; UI edits never write an agent review.
-    const fields = {
-      title: formString(form, "title"),
-      prompt: String(form.get("prompt") ?? ""),
-      answer: String(form.get("answer") ?? ""),
-      feedback: String(form.get("feedback") ?? ""),
-    };
+    const keys = ["title", "prompt", "answer", "feedback"] as const;
+    const raw: unknown = form.has("fields")
+      ? JSON.parse(String(form.get("fields")))
+      : Object.fromEntries(
+          keys.filter((key) => form.has(key)).map((key) => [key, String(form.get(key))]),
+        );
+    if (!raw || typeof raw !== "object" || Array.isArray(raw))
+      throw new Error("The question draft could not be read.");
+    const fields: Record<string, unknown> = {};
+    for (const key of keys)
+      if (Object.hasOwn(raw, key)) fields[key] = (raw as Record<string, unknown>)[key];
     const question = id
       ? await updateQuestion(sessionId, id, {
           ...fields,

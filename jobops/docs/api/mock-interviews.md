@@ -38,6 +38,8 @@ Question PATCH accepts these fields optionally and changes only those supplied. 
 
 Session/question PATCH optionally accepts `expectedUpdatedAt` from the GET result. The UI sends it. A newer saved record returns `409` without changing it; keep the draft and reload before deciding what to update. Invalid bodies return `400`; unknown source/session/question ids return `404`.
 
+Known minor UI limitation: session-details inputs have minute precision, so saving details on an API-imported timestamp with seconds/milliseconds trims that precision. A named-field API PATCH preserves the original timestamp. Minute-aligned sessions are unaffected.
+
 Source-email creation has the replay behavior above. Other creates and question batches are not idempotent: after an uncertain response, read existing records before retrying. Concurrent question batches serialize their position assignment on the session.
 
 Example creation (illustrative, not an actual session):

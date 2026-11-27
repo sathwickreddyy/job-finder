@@ -4,7 +4,12 @@ import { describe, expect, it, vi } from "vitest";
 import { AppShell } from "@/components/app-shell";
 import { MockWorkspace } from "@/features/mock-interviews/views/workspace";
 import { QuestionNotes } from "@/features/mock-interviews/views/question-notes";
-import { editorState, editorReducer, isDirty } from "@/features/mock-interviews/editor-state";
+import {
+  editorState,
+  editorReducer,
+  isDirty,
+  questionChanges,
+} from "@/features/mock-interviews/editor-state";
 import type { MockQuestion } from "@/features/mock-interviews/types";
 
 vi.mock("next/navigation", () => ({
@@ -70,5 +75,15 @@ describe("mock interview workspace", () => {
     expect(isDirty(preview)).toBe(true);
     expect(isDirty(editorReducer(preview, { type: "saved" }))).toBe(false);
     expect(question.answer).toBe("My actual answer");
+  });
+  it("sends only intentionally edited fields, keeping an imported answer out of a feedback patch", () => {
+    const original = editorState({ ...question, answer: "Original\r\nanswer\r\n" });
+    const state = editorReducer(original, {
+      type: "write",
+      field: "feedback",
+      value: "New feedback",
+    });
+    expect(questionChanges(state)).toEqual({ feedback: "New feedback" });
+    expect(state.draft.answer).toBe("Original\r\nanswer\r\n");
   });
 });

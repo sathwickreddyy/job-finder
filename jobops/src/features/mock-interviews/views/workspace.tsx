@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ChevronDown, ExternalLink, MessageSquare, Pencil, Plus } from "lucide-react";
 import { Button, EmptyState, PageHeader } from "@/components/ui";
 import { MarkdownView } from "@/components/markdown/markdown-view";
@@ -21,7 +21,15 @@ import { SessionForm } from "./session-form";
 const date = (iso: string, options: Intl.DateTimeFormatOptions) =>
   new Intl.DateTimeFormat("en-IN", { timeZone: "Asia/Kolkata", ...options }).format(new Date(iso));
 
-function SessionWorkspace({ session, onEdit }: { session: MockSession; onEdit: () => void }) {
+function SessionWorkspace({
+  session,
+  onEdit,
+  onGuardChange,
+}: {
+  session: MockSession;
+  onEdit: () => void;
+  onGuardChange: (guard: { dirty: boolean; busy: boolean }) => void;
+}) {
   const router = useRouter();
   const snackbar = useSnackbar();
   const [changed, setChanged] = useState<Record<string, MockQuestion>>({});
@@ -34,14 +42,28 @@ function SessionWorkspace({ session, onEdit }: { session: MockSession; onEdit: (
   const [selectedId, setSelectedId] = useState<string | null>(session.questions[0]?.id ?? null);
   const [editing, setEditing] = useState<"new" | "edit" | null>(null);
   const [editorKey, setEditorKey] = useState(0);
+  const editorEpoch = useRef(0);
   const [dirty, setDirty] = useState(false);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    onGuardChange({ dirty, busy });
+    return () => onGuardChange({ dirty: false, busy: false });
+  }, [dirty, busy, onGuardChange]);
+  useEffect(
+    () => () => {
+      editorEpoch.current++;
+    },
+    [],
+  );
   const selected = questions.find((question) => question.id === selectedId) ?? questions[0];
   const change = (id: string | null, mode: "new" | "edit" | null) => {
+    if (busy) return;
     if (dirty && !window.confirm("Discard unsaved question changes?")) return;
     setSelectedId(id);
     setEditing(mode);
     setDirty(false);
-    setEditorKey((key) => key + 1);
+    editorEpoch.current++;
+    setEditorKey(editorEpoch.current);
   };
   const add = () => change(null, "new");
   return (
@@ -49,8 +71,9 @@ function SessionWorkspace({ session, onEdit }: { session: MockSession; onEdit: (
       <div className="mb-5 flex flex-wrap items-center gap-3 text-xs">
         <button
           type="button"
+          disabled={busy}
           onClick={() => {
-            if (!dirty || window.confirm("Discard unsaved question changes?")) {
+            if (!busy && (!dirty || window.confirm("Discard unsaved question changes?"))) {
               setEditing(null);
               setDirty(false);
               onEdit();
@@ -101,6 +124,7 @@ function SessionWorkspace({ session, onEdit }: { session: MockSession; onEdit: (
               <h3 className="text-sm font-semibold">Questions · {questions.length}</h3>
               <Button
                 type="button"
+                disabled={busy}
                 variant="ghost"
                 size="icon"
                 onClick={add}
@@ -117,7 +141,8 @@ function SessionWorkspace({ session, onEdit }: { session: MockSession; onEdit: (
                 <button
                   key={question.id}
                   type="button"
-                  aria-pressed={!editing && selected?.id === question.id}
+                  disabled={busy}
+                  aria-pressed={editing !== "new" && selected?.id === question.id}
                   onClick={() => change(question.id, null)}
                   className={cn(
                     "min-w-40 rounded-xl p-3 text-left text-sm lg:min-w-0",
@@ -146,12 +171,17 @@ function SessionWorkspace({ session, onEdit }: { session: MockSession; onEdit: (
                 sessionId={session.id}
                 question={editing === "edit" ? selected : undefined}
                 onDirtyChange={setDirty}
+                onBusyChange={setBusy}
                 onCancel={() => {
                   setEditing(null);
                   setDirty(false);
                 }}
                 onSaved={(question) => {
                   setChanged((current) => ({ ...current, [question.id]: question }));
+                  if (editorEpoch.current !== editorKey) {
+                    router.refresh();
+                    return;
+                  }
                   setSelectedId(question.id);
                   setEditing(null);
                   setDirty(false);
@@ -196,13 +226,30 @@ export function MockWorkspace({
   const router = useRouter();
   const snackbar = useSnackbar();
   const [form, setForm] = useState<MockSession | "new" | null>(null);
+  const [guard, setGuard] = useState({ dirty: false, busy: false });
+  const [workspaceKey, setWorkspaceKey] = useState(0);
   return (
     <div className="min-w-0">
       <PageHeader
         title="Mock interviews"
         description="Your practice sessions, the questions you faced and how you answered. All times are IST."
         actions={
-          <Button type="button" onClick={() => setForm("new")}>
+          <Button
+            type="button"
+            disabled={guard.busy}
+            onClick={() => {
+              if (
+                guard.busy ||
+                (guard.dirty &&
+                  !window.confirm(
+                    "Discard unsaved question changes and add another mock interview?",
+                  ))
+              )
+                return;
+              setWorkspaceKey((key) => key + 1);
+              setForm("new");
+            }}
+          >
             <Plus size={16} aria-hidden /> Add mock interview
           </Button>
         }
@@ -295,8 +342,9 @@ export function MockWorkspace({
                 </Link>
                 {open && (
                   <SessionWorkspace
-                    key={selected.id}
+                    key={`${selected.id}-${workspaceKey}`}
                     session={selected}
+                    onGuardChange={setGuard}
                     onEdit={() => setForm(selected)}
                   />
                 )}

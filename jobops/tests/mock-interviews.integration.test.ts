@@ -228,13 +228,41 @@ describe.skipIf(!dbTests)("separate mock interview records", () => {
     });
   });
 
+  it("updates only named answer-editor fields and accepts lossless JSON transport", async () => {
+    const added = await append(
+      body({ questions: [{ title: "Original line endings", answer: "Original\r\nanswer\r\n" }] }),
+      ctx(second.id),
+    );
+    const current = (await added.json()).questions[0] as MockQuestion;
+    const form = new FormData();
+    form.set("sessionId", second.id);
+    form.set("id", current.id);
+    form.set("expectedUpdatedAt", current.updatedAt);
+    form.set("feedback", "Peer note only");
+    const patched = await saveMockQuestion({}, form);
+    expect(patched.error).toBeUndefined();
+    expect(patched.question?.answer).toBe("Original\r\nanswer\r\n");
+    const fresh = new FormData();
+    fresh.set("sessionId", second.id);
+    fresh.set(
+      "fields",
+      JSON.stringify({
+        title: "New answer",
+        answer: "  LF answer\n\n```python\n  print(1)\n```\n",
+      }),
+    );
+    const saved = await saveMockQuestion({}, fresh);
+    expect(saved.error).toBeUndefined();
+    expect(saved.question?.answer).toBe("  LF answer\n\n```python\n  print(1)\n```\n");
+  });
+
   it("lists newest sessions with real question counts and validates unknown/bad requests", async () => {
     const response = await list();
     const own = (
       (await response.json()).sessions as (MockSession & { questionCount: number })[]
     ).filter((s) => [first.id, second.id].includes(s.id));
     expect(own.map((s) => s.id)).toEqual([second.id, first.id]);
-    expect(own.map((s) => s.questionCount)).toEqual([0, 4]);
+    expect(own.map((s) => s.questionCount)).toEqual([2, 4]);
     expect((await read(new Request("http://local/api"), ctx(randomUUID()))).status).toBe(404);
     expect((await read(new Request("http://local/api"), ctx("bad-id"))).status).toBe(404);
     expect((await append(body({ questions: [] }), ctx(first.id))).status).toBe(400);

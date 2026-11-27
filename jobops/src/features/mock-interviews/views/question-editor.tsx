@@ -3,10 +3,10 @@ import { useEffect, useId, useReducer, useState, useTransition } from "react";
 import { Button } from "@/components/ui";
 import { MarkdownEditor } from "@/components/markdown/markdown-editor";
 import { MarkdownView } from "@/components/markdown/markdown-view";
-import { useLeaveGuard } from "@/features/applications/views/page/notes-editor";
 import { cn } from "@/lib/utils";
 import { saveMockQuestion, type MockActionState } from "../actions";
-import { editorReducer, editorState, isDirty } from "../editor-state";
+import { editorReducer, editorState, isDirty, questionChanges } from "../editor-state";
+import { useMockLeaveGuard } from "../use-leave-guard";
 import type { MockQuestion } from "../types";
 
 const sections = [
@@ -29,12 +29,14 @@ export function MockQuestionEditor({
   onSaved,
   onCancel,
   onDirtyChange,
+  onBusyChange,
 }: {
   sessionId: string;
   question?: MockQuestion;
   onSaved: (question: MockQuestion) => void;
   onCancel: () => void;
   onDirtyChange: (dirty: boolean) => void;
+  onBusyChange: (busy: boolean) => void;
 }) {
   const id = useId();
   const [state, dispatch] = useReducer(editorReducer, question, editorState);
@@ -43,21 +45,26 @@ export function MockQuestionEditor({
   const [result, setResult] = useState<MockActionState>({});
   const [busy, start] = useTransition();
   const dirty = isDirty(state);
-  useLeaveGuard(dirty);
+  useMockLeaveGuard(dirty, busy);
+  useEffect(() => {
+    onBusyChange(busy);
+    return () => onBusyChange(false);
+  }, [busy, onBusyChange]);
   useEffect(() => {
     onDirtyChange(dirty);
     return () => onDirtyChange(false);
   }, [dirty, onDirtyChange]);
   const current = sections.find((section) => section.key === state.section)!;
   const save = () => {
-    if (busy) return;
+    if (busy || (question && !dirty)) return;
     const form = new FormData();
     form.set("sessionId", sessionId);
     if (question) {
       form.set("id", question.id);
       form.set("expectedUpdatedAt", version!);
     }
-    for (const [key, value] of Object.entries(state.draft)) form.set(key, value);
+    // JSON keeps newline bytes intact through multipart server-action transport.
+    form.set("fields", JSON.stringify(question ? questionChanges(state) : state.draft));
     start(async () => {
       const saved = await saveMockQuestion({}, form);
       setResult(saved);
@@ -143,11 +150,12 @@ export function MockQuestionEditor({
             )}
           </div>
         ) : (
-          <div className="overflow-hidden rounded-2xl border border-border">
+          <div inert={busy} className="overflow-hidden rounded-2xl border border-border">
             <MarkdownEditor
               key={state.section}
               ariaLabel={current.label}
               value={state.draft[state.section]}
+              readOnly={busy}
               onChange={(value) => dispatch({ type: "write", field: state.section, value })}
               placeholder={current.placeholder}
               className="h-72 bg-background sm:h-96"

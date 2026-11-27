@@ -38,3 +38,9 @@ export function isDirty(state: EditorState): boolean {
     (key) => state.draft[key] !== state.initial[key],
   );
 }
+export function questionChanges(state: EditorState): Partial<QuestionDraft> {
+  const changed: Partial<QuestionDraft> = {};
+  for (const key of Object.keys(state.draft) as (keyof QuestionDraft)[])
+    if (state.draft[key] !== state.initial[key]) changed[key] = state.draft[key];
+  return changed;
+}
