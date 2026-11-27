@@ -81,6 +81,8 @@ Start with the highlighted box. JobOps keeps the exact job description and résu
 4. In the round card, choose **Questions**, then **Add a question**. Write what they asked, how you answered and what the interviewer said in Markdown, with code blocks and tables, and mark how it went. Save with **Save question** or ⌘S. Keep longer prep notes in the application's **Notes** or the round's **Round notes**.
 5. Before the next round, open **Question library** from Applications to search and sort every question across companies. An agent can add a review to a question through the [interview questions API](jobops/docs/api/interview-questions.md); it shows with its source and never replaces your answer.
 
+**Mock interviews, design preview:** [Try the interactive options](http://127.0.0.1:3210/gallery/mock-interviews) for a separate practice-session tab, question notes and answer capture. Pick A or B in each section before the main workflow is built. Preview edits are temporary and the sample question notes are illustrative; they are not saved interviews. See the [preview notes](jobops/design/mock-interviews-preview.md).
+
 ## Show the supporting workflows
 
 ### 8. Check Naukri maintenance and export records
