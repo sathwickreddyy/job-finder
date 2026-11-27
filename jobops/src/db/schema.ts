@@ -16,6 +16,7 @@ import {
 } from "drizzle-orm/pg-core";
 import { roundKinds } from "../lib/round-kinds";
 import type { MasterBlock } from "../features/resumes/master/document";
+import type { MockKind, MockStatus } from "../features/mock-interviews/types";
 
 export const jobStatuses = [
   "NEW",
@@ -896,6 +897,71 @@ export const mailTracking = pgTable(
     index("mail_tracking_message_idx").on(t.messageId),
     index("mail_tracking_received_idx").on(t.receivedAt),
     check("mail_tracking_disposition_check", sql`${t.disposition} IN ('kept','excluded')`),
+  ],
+);
+
+/** Personal practice, kept separate from employer rounds and application outcomes. */
+export const mockInterviews = pgTable(
+  "mock_interviews",
+  {
+    id: id(),
+    kind: text("kind").$type<MockKind>().notNull(),
+    scheduledAt: date("scheduled_at").notNull(),
+    provider: text("provider").notNull().default(""),
+    partner: text("partner").notNull().default(""),
+    meetingUrl: text("meeting_url").notNull().default(""),
+    status: text("status").$type<MockStatus>().notNull().default("scheduled"),
+    notes: text("notes").notNull().default(""),
+    sourceMailId: uuid("source_mail_id").references(() => mailMessages.id, {
+      onDelete: "set null",
+    }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index("mock_interviews_date_idx").on(t.scheduledAt, t.id),
+    uniqueIndex("mock_interviews_source_mail_idx").on(t.sourceMailId),
+    check(
+      "mock_interviews_kind",
+      sql`${t.kind} IN ('system_design','coding','behavioural','other')`,
+    ),
+    check("mock_interviews_status", sql`${t.status} IN ('scheduled','completed','cancelled')`),
+    check(
+      "mock_interviews_lengths",
+      sql`char_length(${t.provider}) <= 200 AND char_length(${t.partner}) <= 200 AND char_length(${t.meetingUrl}) <= 2000 AND char_length(${t.notes}) <= 100000`,
+    ),
+  ],
+);
+export const mockInterviewQuestions = pgTable(
+  "mock_interview_questions",
+  {
+    id: id(),
+    sessionId: uuid("session_id")
+      .notNull()
+      .references(() => mockInterviews.id, { onDelete: "cascade" }),
+    position: integer("position").notNull(),
+    title: text("title").notNull(),
+    prompt: text("prompt").notNull().default(""),
+    answer: text("answer").notNull().default(""),
+    feedback: text("feedback").notNull().default(""),
+    review: text("review").notNull().default(""),
+    reviewSource: text("review_source"),
+    reviewedAt: date("reviewed_at"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    uniqueIndex("mock_questions_position_idx").on(t.sessionId, t.position),
+    check("mock_questions_position", sql`${t.position} >= 1`),
+    check("mock_questions_title", sql`char_length(${t.title}) BETWEEN 1 AND 200`),
+    check(
+      "mock_questions_text_size",
+      sql`char_length(${t.prompt}) <= 100000 AND char_length(${t.answer}) <= 100000 AND char_length(${t.feedback}) <= 100000 AND char_length(${t.review}) <= 100000`,
+    ),
+    check(
+      "mock_questions_review_source",
+      sql`${t.review} = '' OR nullif(btrim(${t.reviewSource}), '') IS NOT NULL`,
+    ),
   ],
 );
 

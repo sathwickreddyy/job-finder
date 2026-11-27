@@ -1,6 +1,6 @@
 # Mock interviews preview
 
-27 November 2026. **Status: interactive prototype; main workflow awaits visual choices.**
+27 November 2026. **Selected: A / B / B.** The user chose date rows, a question list beside notes and one writing section at a time. The gallery remains an interactive prototype.
 
 Open [the gallery](http://127.0.0.1:3210/gallery/mock-interviews) in the running Docker app.
 
@@ -20,7 +20,7 @@ The displayed question notes and peer feedback are examples. They are not a tran
 
 ## Next step
 
-Record the user's visual picks, then design and implement the selected workflow and supported record-only agent API. The existing employer question records require an application round; mocks need their own session context. No schema changes, new agent endpoints, application-navigation changes or persistent mock records have been made by this prototype.
+Implement the selected workflow and record-only agent API from the [design](../docs/superpowers/specs/2026-11-27-mock-interviews-design.md). Employer question records require an application round; mocks have their own session context. The gallery itself changes no stored sessions or questions.
 
 ## Verification
 
@@ -28,4 +28,4 @@ Record the user's visual picks, then design and implement the selected workflow 
 - Docker production build, including TypeScript, passed.
 - Served route returned HTTP 200; all 12 referenced JavaScript/CSS assets returned HTTP 200.
 - Six choice controls, IST display and temporary/example-data labels were verified in the served page.
-- Visual component review is pending the user's choices.
+- User selected sessions A, session notes B and capture B.

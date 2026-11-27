@@ -82,6 +82,18 @@ Record the round through the transition API first. Outcome values are lowercase.
 review with its source; a review is a diagnostic for revisiting, never the user's answer.
 Deleting a question is UI-only. See the [interview questions contract](interview-questions.md).
 
+### Mock interviews
+
+Practice sessions have separate records and never create employer rounds, applications or outcomes.
+Use `GET`/`POST /api/v1/mock-interviews`, `GET`/`PATCH /api/v1/mock-interviews/{id}`,
+`POST /api/v1/mock-interviews/{id}/questions` and
+`PATCH /api/v1/mock-interviews/{id}/questions/{questionId}` to record confirmed sessions and
+the user's questions and answers. Display session times in IST. Keep the user's answer as
+written, peer feedback separately, and later reviews labelled with their source. Read back
+the result. These routes are LAN-trusted under the same boundaries as the existing local
+agent routes; they never schedule, transcribe or contact anyone. See the
+[mock interview contract](mock-interviews.md) for fields, version checks and retry behavior.
+
 ### Recruiting mail
 
 | Method and path | Use |
