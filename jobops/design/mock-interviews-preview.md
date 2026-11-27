@@ -20,7 +20,7 @@ The displayed question notes and peer feedback are examples. They are not a tran
 
 ## Next step
 
-Implement the selected workflow and record-only agent API from the [design](../docs/superpowers/specs/2026-11-27-mock-interviews-design.md). Employer question records require an application round; mocks have their own session context. The gallery itself changes no stored sessions or questions.
+The selected workflow lives at [Mock interviews](http://127.0.0.1:3210/mock-interviews), with its [record-only API](../docs/api/mock-interviews.md) and [design](../docs/superpowers/specs/2026-11-27-mock-interviews-design.md). Employer question records require an application round; mocks have their own session context. The gallery itself changes no stored sessions or questions.
 
 ## Verification
 

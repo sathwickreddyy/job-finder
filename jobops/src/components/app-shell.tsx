@@ -11,6 +11,7 @@ import {
   Home,
   Inbox,
   Moon,
+  MessagesSquare,
   Search,
   Sun,
   UserRound,
@@ -30,6 +31,7 @@ const navigation = [
   { label: "Resumes", href: "/resumes", icon: FileText, routes: ["/resume-prompt"] },
   { label: "Companies", href: "/companies", icon: Building2, routes: [] },
   { label: "Applications", href: "/applications", icon: BriefcaseBusiness, routes: [] },
+  { label: "Mock interviews", href: "/mock-interviews", icon: MessagesSquare, routes: [] },
 ];
 function subscribe(callback: () => void) {
   window.addEventListener("storage", callback);
@@ -191,7 +193,7 @@ export function AppShell({
             aria-label="Mobile navigation"
             className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card px-2 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:hidden"
           >
-            <div className="mx-auto grid max-w-lg grid-cols-3">
+            <div className="mx-auto grid max-w-lg grid-cols-4">
               {[
                 {
                   label: "Overview",
@@ -205,6 +207,12 @@ export function AppShell({
                   href: "/applications",
                   icon: BriefcaseBusiness,
                   active: pathname.startsWith("/applications") && !emailsActive,
+                },
+                {
+                  label: "Mocks",
+                  href: "/mock-interviews",
+                  icon: MessagesSquare,
+                  active: pathname.startsWith("/mock-interviews"),
                 },
               ].map(({ label, href, icon: Icon, active }) => (
                 <Link

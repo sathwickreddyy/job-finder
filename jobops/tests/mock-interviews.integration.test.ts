@@ -8,6 +8,7 @@ import { GET as read, PATCH as patch } from "@/app/api/v1/mock-interviews/[id]/r
 import { POST as append } from "@/app/api/v1/mock-interviews/[id]/questions/route";
 import { PATCH as patchQuestion } from "@/app/api/v1/mock-interviews/[id]/questions/[questionId]/route";
 import type { MockQuestion, MockSession } from "@/features/mock-interviews/types";
+import { saveMockQuestion, saveMockSession } from "@/features/mock-interviews/actions";
 import { assertE2eDatabase, dbTests } from "./helpers/e2e-db";
 
 vi.mock("next/cache", () => ({ revalidatePath: () => undefined }));
@@ -166,6 +167,65 @@ describe.skipIf(!dbTests)("separate mock interview records", () => {
     const session = (await response.json()).session as MockSession;
     ids.push(session.id);
     expect(session.notes).toBe(notes);
+  });
+
+  it("saves the actual UI forms with IST conversion and preserves a separate review", async () => {
+    const form = (values: Record<string, string>) => {
+      const data = new FormData();
+      for (const [key, value] of Object.entries(values)) data.set(key, value);
+      return data;
+    };
+    const saved = await saveMockSession(
+      {},
+      form({
+        kind: "coding",
+        dateTime: "2026-11-29T15:30",
+        provider: prefix,
+        status: "completed",
+        notes: "My reflection",
+      }),
+    );
+    expect(saved.error).toBeUndefined();
+    expect(saved.session?.scheduledAt).toBe("2026-11-29T10:00:00.000Z");
+    const sessionId = saved.session!.id;
+    ids.push(sessionId);
+    const answer = "  My answer\n";
+    const firstSave = await saveMockQuestion(
+      {},
+      form({
+        sessionId,
+        title: "From the editor",
+        answer,
+        prompt: "What they asked",
+        feedback: "",
+      }),
+    );
+    expect(firstSave.question?.answer).toBe(answer);
+    const reviewed = await patchQuestion(
+      body({ review: "Separate review", reviewSource: "Codex" }, "PATCH"),
+      qctx(sessionId, firstSave.question!.id),
+    );
+    const current = (await reviewed.json()).question as MockQuestion;
+    const edited = await saveMockQuestion(
+      {},
+      form({
+        sessionId,
+        id: current.id,
+        expectedUpdatedAt: current.updatedAt,
+        title: current.title,
+        prompt: current.prompt,
+        answer,
+        feedback: "Peer feedback",
+        review: "Must not be accepted from the answer editor",
+      }),
+    );
+    expect(edited.error).toBeUndefined();
+    expect(edited.question).toMatchObject({
+      answer,
+      feedback: "Peer feedback",
+      review: "Separate review",
+      reviewSource: "Codex",
+    });
   });
 
   it("lists newest sessions with real question counts and validates unknown/bad requests", async () => {

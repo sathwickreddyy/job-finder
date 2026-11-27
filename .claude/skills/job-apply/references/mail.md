@@ -10,6 +10,10 @@ Use `{ "lastDays": 30 }` only for a justified broader window (1–180), on the f
 
 Read `GET /api/v1/mail?attention=open`, following its cursor. Inspect actions/deadlines, not only tags. Urgent interview/assessment invitations, time-sensitive recruiter requests or offer deadlines pause the application: save the step and mail id, show message/action/known deadline, wait until noticed, then resume. Save acknowledgement separately from OPEN/DONE attention. Do not mark mail handled or re-alert for the same acknowledged message just to continue.
 
+## Practice reminders
+
+Known mock/practice reminders (for example Aced/Exponent) are not employer interview updates. Keep them separate from company/application rounds and do not pause an employer application as though a practice reminder were an employer invitation. Use the [mock interview API](../../../../jobops/docs/api/mock-interviews.md) to record a confirmed session, its source email and the questions/answers the user shares, displaying times in IST. Do not infer completed attendance or invent notes. Recording a mock and acknowledging its reminder do not by themselves change mail attention, tags or employer links.
+
 ## Company search
 
 Resolve the URL-encoded lower-case mail company key through the company's UI/context. It may contain spaces; do not substitute a UUID or assume the hyphenated page slug is its key.

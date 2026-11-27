@@ -42,11 +42,13 @@ Do not commit secrets, personal resumes, generated databases, or local data.
 
 ## Mobile workflow
 
-Approved on 2026-11-02: below 768px, use bottom navigation for Overview, Mail and
-Applications. Open on real analytics and attention items. Mail is an attention-only
+Approved on 2026-11-02, extended on 2026-11-27 for the separate practice workspace:
+below 768px, use bottom navigation for Overview, Mail, Applications and **Mocks**.
+Desktop navigation includes **Mock interviews**. Open on real analytics and attention items. Mail is an attention-only
 compact inbox; applications are one list with connected dated circles and expansion
 in place, without category tabs. Keep desktop views. Previous gallery routes and
 demo code were removed at the user's request; older notes saying those galleries remain
-available are historical. The new temporary `/gallery/mock-interviews` preview awaits the user's
-component picks and stores no records; see [preview notes](design/mock-interviews-preview.md).
+available are historical. `/gallery/mock-interviews` retains the selected **A/B/B** design
+reference and stores no records; the persistent workflow is `/mock-interviews`.
+See [preview notes](design/mock-interviews-preview.md) and the [mock API](docs/api/mock-interviews.md).
 Spec: `docs/superpowers/specs/2026-11-02-mobile-essentials-design.md`.
