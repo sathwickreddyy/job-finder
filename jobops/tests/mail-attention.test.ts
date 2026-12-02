@@ -18,6 +18,9 @@ describe("mail attention", () => {
         subject: "Your deadline has passed",
       }),
     ).toBeNull();
+    expect(
+      mailAttention({ ...base, classification: "MOCK_INTERVIEW", subject: "Respond by tomorrow" }),
+    ).toBeNull();
   });
   it("flags deadline language without inventing a calendar deadline", () => {
     expect(

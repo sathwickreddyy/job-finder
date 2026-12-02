@@ -69,10 +69,14 @@ export async function importMailRecords(
         continue;
       }
       const searchable = `${record.subject}\n${record.bodyText}\n${record.sender}`.toLowerCase();
-      const suggestions = applicationOptions.filter(
-        (application) =>
-          application.company.length >= 4 && searchable.includes(application.company.toLowerCase()),
-      );
+      const suggestions =
+        classification.type === "MOCK_INTERVIEW"
+          ? []
+          : applicationOptions.filter(
+              (application) =>
+                application.company.length >= 4 &&
+                searchable.includes(application.company.toLowerCase()),
+            );
       await tx.insert(mailEvents).values({
         mailMessageId: message.id,
         type: classification.type,

@@ -33,6 +33,8 @@ export function suggestHandling(
   item: MailItem,
   roles: { id: string; role: string; requisition: string | null; state: RecordState }[],
 ): Handling {
+  if (item.tag === "mockInterview")
+    return { applications: [], chosen: null, suggested: "info", reason: nothingToRecord };
   const linked = item.application?.id;
   const applications = roles
     .filter((role) => role.id === linked || phaseOf(role.state) !== "Closed")

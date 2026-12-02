@@ -6,14 +6,17 @@ import { includeMail } from "@/features/mail/include";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const body = z.strictObject({ company: z.string().trim().min(1).max(300) });
+const body = z.union([
+  z.strictObject({ company: z.string().trim().min(1).max(300) }),
+  z.strictObject({ tag: z.literal("mockInterview") }),
+]);
 
-/** Include this: keep a dropped email (by ledger id) for `{ company }`. */
+/** Include this: keep a dropped email by ledger id. */
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
-    const { company } = body.parse(await readJson(request));
-    const result = await includeMail(id, company);
+    const target = body.parse(await readJson(request));
+    const result = await includeMail(id, "company" in target ? target.company : undefined);
     for (const path of ["/mail", "/applications", "/companies", "/"]) revalidatePath(path);
     revalidatePath("/companies/[slug]", "page");
     return apiResponse(result);

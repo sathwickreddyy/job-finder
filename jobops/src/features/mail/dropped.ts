@@ -1,4 +1,4 @@
-import { and, desc, eq, gte, sql } from "drizzle-orm";
+import { and, desc, eq, gte, ilike, or, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { mailTracking } from "@/db/schema";
 import type { IngestItem } from "./ingest";
@@ -7,7 +7,9 @@ import type { IngestItem } from "./ingest";
 export async function listDropped(filter: {
   since: string;
   company?: string;
+  q?: string;
 }): Promise<IngestItem[]> {
+  const term = filter.q ? `%${filter.q.replace(/[\\%_]/g, "\\$&")}%` : null;
   const rows = await db
     .select()
     .from(mailTracking)
@@ -15,6 +17,7 @@ export async function listDropped(filter: {
       and(
         eq(mailTracking.disposition, "excluded"),
         gte(mailTracking.updatedAt, new Date(filter.since)),
+        term ? or(ilike(mailTracking.sender, term), ilike(mailTracking.subject, term)) : undefined,
         ...(filter.company
           ? [sql`${mailTracking.companyKeys} @> ${JSON.stringify([filter.company])}::jsonb`]
           : []),

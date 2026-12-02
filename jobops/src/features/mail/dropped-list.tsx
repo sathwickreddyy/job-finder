@@ -5,13 +5,19 @@ import { useRouter } from "next/navigation";
 import { formatDayTime } from "@/features/applications/dates";
 import { cn } from "@/lib/utils";
 import type { IngestItem } from "./ingest";
+import type { MailItem } from "./mail-item";
 import { droppedMail, includeDroppedMail } from "./workspace-actions";
 
 /** What Include this did with the sender, in the panel's words. */
 export function includedNote(
   company: string,
-  result: { addedSender: string | null; skippedShared: string | null },
+  result: {
+    addedSender: string | null;
+    skippedShared: string | null;
+    item?: Pick<MailItem, "tag">;
+  },
 ) {
+  if (result.item?.tag === "mockInterview") return "Kept as Mock interview.";
   if (result.addedSender)
     return `Kept for ${company}. Added ${result.addedSender} to ${company}'s addresses.`;
   if (result.skippedShared)

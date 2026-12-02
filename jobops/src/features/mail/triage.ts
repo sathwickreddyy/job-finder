@@ -58,6 +58,7 @@ export const suggestedOutcome: Record<MailClassification, OutcomeId | null> = {
   UNKNOWN: null,
   REFERRAL: "referred",
   INTERVIEW_UPDATE: "heard",
+  MOCK_INTERVIEW: null,
   BACKGROUND_CHECK: null,
   ONBOARDING: null,
 };

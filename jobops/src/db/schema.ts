@@ -92,6 +92,7 @@ export const mailClassifications = [
   "BACKGROUND_CHECK",
   "ONBOARDING",
   "INTERVIEW_REJECTION",
+  "MOCK_INTERVIEW",
 ] as const;
 export const contactVerificationStatuses = [
   "UNKNOWN",

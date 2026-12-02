@@ -5,12 +5,14 @@ import { formatDayTime } from "@/features/applications/dates";
 import type { SearchLane } from "@/features/mail/company-search";
 import { includedNote } from "@/features/mail/dropped-list";
 import type { IngestItem } from "@/features/mail/ingest";
+import type { MailItem } from "@/features/mail/mail-item";
 import { TagPill } from "@/features/mail/tag-pill";
 import { cn } from "@/lib/utils";
 
 export type Included = {
   company: string;
   result: {
+    item?: Pick<MailItem, "tag">;
     addedSender: string | null;
     skippedShared: string | null;
     suggestedKeyword: string | null;

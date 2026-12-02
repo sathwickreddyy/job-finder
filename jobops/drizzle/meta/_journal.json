@@ -145,6 +145,7 @@
     { "idx": 20, "version": "7", "when": 1793687400000, "tag": "0020_resume_master", "breakpoints": true },
     { "idx": 21, "version": "7", "when": 1793773800000, "tag": "0021_interview_questions", "breakpoints": true },
     { "idx": 22, "version": "7", "when": 1793860200000, "tag": "0022_round_interviewer", "breakpoints": true },
-    { "idx": 23, "version": "7", "when": 1795756800000, "tag": "0023_mock_interviews", "breakpoints": true }
+    { "idx": 23, "version": "7", "when": 1795756800000, "tag": "0023_mock_interviews", "breakpoints": true },
+    { "idx": 24, "version": "7", "when": 1796198400000, "tag": "0024_mock_interview_mail", "breakpoints": true }
   ]
 }

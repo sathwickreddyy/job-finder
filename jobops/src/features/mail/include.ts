@@ -3,12 +3,14 @@ import { z } from "zod";
 import { db } from "@/db";
 import { mailConnections, mailMessages, mailTracking } from "@/db/schema";
 import { ApiError } from "@/features/agent-api/http";
+import { mockInterviewReason } from "@/services/mail/classifier";
 import { providerFor } from "@/services/mail/providers";
 import { withConnectionLock } from "@/services/mail/providers/connections";
 import { assertPhrase } from "@/services/mail/providers/search-query";
 import type { ProviderId } from "@/services/mail/providers/types";
 import { isSharedSender, keywordProblem, loadMailContext } from "./context";
 import { importMailRecords, mailImportSchema } from "./import";
+import { ingestPage } from "./ingest";
 import { autoApplySafely, lockMailRule } from "./auto-apply";
 import { sortRejection } from "./rejection-sort";
 import { readMailItem } from "./mail-list";
@@ -27,13 +29,11 @@ function keywordFrom(senderName: string, keywords: string[]) {
 }
 
 /**
- * Include this: keep a dropped email for a company, flip its ledger row to kept, and add its
- * sender to the company's addresses unless many companies share that sender. Then the panel
- * offers the sender's name as a keyword instead.
+ * Recover practice mail as history, or keep employer mail for a company and update its rule.
  */
 export async function includeMail(
   trackingId: string,
-  companyKey: string,
+  companyKey?: string,
 ): Promise<{
   item: MailItem;
   addedSender: string | null;
@@ -47,7 +47,7 @@ export async function includeMail(
   if (row.disposition === "kept") throw new ApiError("This email is already kept.", 409);
   const context = await loadMailContext();
   const company = context.companies.find((entry) => entry.id === companyKey);
-  if (!company) throw new ApiError("Company not found.", 404);
+  if (companyKey && !company) throw new ApiError("Company not found.", 404);
   const [connection] = await db
     .select()
     .from(mailConnections)
@@ -56,7 +56,7 @@ export async function includeMail(
     );
   if (!connection) throw new ApiError(`Reconnect ${row.accountEmail} to include this email.`, 409);
 
-  const messageId = await withConnectionLock(connection.id, async (database, current) => {
+  const saved = await withConnectionLock(connection.id, async (database, current) => {
     const provider = providerFor(current.provider);
     const raw = await provider.fetchMessage(
       current,
@@ -64,6 +64,26 @@ export async function includeMail(
       await provider.folders(current),
     );
     if (!raw) throw new ApiError(`${current.email} no longer has this email.`, 404);
+    if (mockInterviewReason(raw))
+      return database.transaction(async (tx) => {
+        const { items, counts } = await ingestPage(tx, {
+          connection: current,
+          providerId: provider.id,
+          messages: [raw],
+          context,
+          threads: [],
+          recoveredBefore: new Date(),
+        });
+        const messageId = items[0]?.messageId;
+        if (!messageId)
+          throw new ApiError(
+            counts.alreadyHere ? "This email is already kept." : "Could not recover this email.",
+            409,
+          );
+        return { messageId, practice: true };
+      });
+    if (!company) throw new ApiError("This email does not match the Mock interview tag.", 409);
+    const key = company.id;
     const externalId = `${current.email}:${raw.externalId}`;
     const records = mailImportSchema.parse([
       {
@@ -92,7 +112,7 @@ export async function includeMail(
       await tx
         .update(mailMessages)
         .set({
-          companyKey,
+          companyKey: key,
           folders: raw.folders,
           ...(imported.imported
             ? recovered
@@ -107,7 +127,7 @@ export async function includeMail(
         .set({
           disposition: "kept",
           messageId: message.id,
-          companyKeys: [companyKey],
+          companyKeys: [key],
           reason: `Included by you for ${company.name}`,
           evidence: [...row.evidence, "Included by you"],
           folders: raw.folders,
@@ -118,9 +138,17 @@ export async function includeMail(
         await lockMailRule(tx);
         await autoApplySafely(tx, message.id, context, new Date());
       }
-      return message.id;
+      return { messageId: message.id, practice: false };
     });
   });
+
+  if (saved.practice || !company)
+    return {
+      item: await readMailItem(saved.messageId, context),
+      addedSender: null,
+      skippedShared: null,
+      suggestedKeyword: null,
+    };
 
   const sender = row.sender.trim().toLowerCase();
   const { rule } = company;
@@ -134,7 +162,7 @@ export async function includeMail(
     z.email().safeParse(sender).success &&
     !rule.senders.some((known) => known.toLowerCase() === sender)
   ) {
-    await storeCompanyRule(companyKey, {
+    await storeCompanyRule(company.id, {
       aliases: rule.aliases,
       domains: rule.domains,
       senders: [...rule.senders, sender],
@@ -143,5 +171,10 @@ export async function includeMail(
     });
     addedSender = sender;
   }
-  return { item: await readMailItem(messageId), addedSender, skippedShared, suggestedKeyword };
+  return {
+    item: await readMailItem(saved.messageId),
+    addedSender,
+    skippedShared,
+    suggestedKeyword,
+  };
 }

@@ -72,6 +72,11 @@ it("lists dropped mail since a time", async () => {
   expect(response.status).toBe(200);
   expect(listDropped).toHaveBeenCalledWith({ since, company: "oracle" });
   expect((await response.json()).items).toHaveLength(1);
+  expect(
+    (await dropped(new Request(`http://localhost/api/v1/mail/dropped?since=${since}&q=aced.io`)))
+      .status,
+  ).toBe(200);
+  expect(listDropped).toHaveBeenLastCalledWith({ since, q: "aced.io" });
   expect((await dropped(new Request("http://localhost/api/v1/mail/dropped"))).status).toBe(400);
 });
 

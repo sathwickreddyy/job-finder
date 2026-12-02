@@ -15,6 +15,7 @@ import {
 import { normalizeCompany } from "@/features/applications/lanes";
 import { companySearchStep, readCompanySearch } from "@/features/mail/company-search";
 import { ruleKey } from "@/features/mail/context";
+import { listDropped } from "@/features/mail/dropped";
 import { includeMail } from "@/features/mail/include";
 import { outlook } from "@/services/mail/providers/outlook";
 import { outlookSearchQuery } from "@/services/mail/providers/search-query";
@@ -304,6 +305,36 @@ describe.skipIf(!dbTests)("company inbox search", () => {
       messageId: result.item.id,
       companyKeys: [key],
     });
+  });
+
+  it("finds and recovers practice mail without adding a company rule", async () => {
+    const own = await connection();
+    const raw = mail("practice", {
+      sender: "feedback@aced.io",
+      subject: `${prefix} Interview feedback`,
+    });
+    const row = await dropped(own, raw);
+    const employer = mail("employer");
+    const employerRow = await dropped(own, employer);
+    vi.spyOn(outlook, "folders").mockResolvedValue([]);
+    vi.spyOn(outlook, "fetchMessage").mockImplementation(async (_row, id) =>
+      id === raw.externalId ? raw : employer,
+    );
+    const before = await savedRule();
+    expect(await listDropped({ since: recent(1), q: raw.subject })).toEqual([
+      expect.objectContaining({ trackingId: row.id }),
+    ]);
+    await expect(includeMail(employerRow.id)).rejects.toMatchObject({ status: 409 });
+    const { item, addedSender } = await includeMail(row.id);
+    expect(item).toMatchObject({
+      tag: "mockInterview",
+      company: null,
+      application: null,
+      attention: "handled",
+    });
+    expect(addedSender).toBeNull();
+    expect(await savedRule()).toEqual(before);
+    expect(await listDropped({ since: recent(1), q: raw.subject })).toEqual([]);
   });
 
   it("include sorts a rescued rejection after a recorded round", async () => {

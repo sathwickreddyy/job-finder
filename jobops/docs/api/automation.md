@@ -106,8 +106,8 @@ agent routes; they never schedule, transcribe or contact anyone. See the
 | `GET /api/v1/mail/company/{key}/search` | Inspect company rules, inboxes, queries and prior results. |
 | `POST /api/v1/mail/company/{key}/search` | Search the selected connected inboxes for that company. Continue while `more: true`. |
 | `PUT /api/v1/mail/company/{key}/rule` | Replace the full company rule. Read and merge existing fields before sending. |
-| `GET /api/v1/mail/dropped` | Inspect why messages were filtered using `since` and optional `company`. |
-| `POST /api/v1/mail/{id}/include` | Restore a verified recruiting message using its dropped ledger `trackingId` and the company key. |
+| `GET /api/v1/mail/dropped` | Inspect why messages were filtered using `since`, optional `company` and sender or subject search `q`. |
+| `POST /api/v1/mail/{id}/include` | Restore a dropped message by ledger `trackingId` with its company key or `{ "tag": "mockInterview" }` for practice mail. |
 
 Mail refresh can record application changes under existing JobOps rules. Check the updated
 state before adding a manual outcome. Keep ambiguous or urgent mail visible until its next

@@ -15,6 +15,39 @@ describe("deterministic mail classification", () => {
     expect(classifyMail({ subject: "Special offer: 50% off" }).relevant).toBe(false);
     expect(classifyMail({ subject: "Update your mobile application" }).relevant).toBe(false);
   });
+  it.each([
+    { sender: "support@aced.io", subject: "Your payment receipt" },
+    { sender: "practice@mg.tryexponent.com", subject: "Your technical interview is scheduled" },
+    {
+      sender: "calendar-notification@example.net",
+      subject: "Invitation: Mock interview with Alex",
+    },
+    { sender: "calendar-notification@example.net", subject: "Reminder: Your event on Aced.io" },
+    { sender: "calendar-notification@example.net", subject: "Invitation: Exponent Practice Session" },
+    {
+      sender: "peer@example.net",
+      subject: "Session update",
+      bodyText: "Your practice interview has been rescheduled.",
+    },
+  ])("classifies practice mail before recruiting rules ($subject)", (message) => {
+    expect(classifyMail(message)).toMatchObject({ type: "MOCK_INTERVIEW", relevant: true });
+  });
+  it.each([
+    { sender: "recruiting@exponent.com", subject: "Technical interview invitation" },
+    { sender: "recruiting@notaced.io", subject: "Technical interview invitation" },
+    {
+      sender: "recruiting@example.com",
+      subject: "Technical interview invitation",
+      bodyText: "For a mock interview, try https://www.aced.io/.",
+    },
+    {
+      sender: "recruiting@example.com",
+      subject: "Technical interview invitation",
+      bodyText: "Please confirm.\nOn Monday someone wrote:\nYour mock interview is scheduled.",
+    },
+  ])("keeps employer invites in the recruiting flow ($sender)", (message) => {
+    expect(classifyMail(message).type).toBe("INTERVIEW");
+  });
   it("recognises the job mail that used to be dropped", () => {
     for (const [subject, bodyText, type] of [
       ["Thank you for your application to Oracle", "", "APPLICATION_ACKNOWLEDGEMENT"],

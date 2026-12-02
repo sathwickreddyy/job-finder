@@ -19,6 +19,7 @@ it("maps every classification to its new tag", () => {
     ["INTERVIEW", "interviewCall"],
     ["ASSESSMENT", "interviewCall"],
     ["INTERVIEW_UPDATE", "interviewProcess"],
+    ["MOCK_INTERVIEW", "mockInterview"],
     ["OFFER", "offer"],
     ["REJECTION", "applicationRejected"],
     ["INTERVIEW_REJECTION", "interviewRejected"],
@@ -44,6 +45,7 @@ it("reads new and legacy tag ids from links", () => {
   expect(parseTagParam("rejection")).toEqual(["applicationRejected", "interviewRejected"]);
   expect(tagFromParam("rejection")).toBe("applicationRejected");
   expect(parseTagParam("joining")).toEqual(["joining"]);
+  expect(parseTagParam("mockInterview")).toEqual(["mockInterview"]);
   expect(parseTagParam("bogus")).toBeNull();
 });
 
@@ -56,6 +58,7 @@ it("retagging keeps a kind that already belongs to the tag", () => {
   );
   expect(classificationForTag("offer", "INTERVIEW")).toBe("OFFER");
   expect(classificationForTag("joining", "OFFER")).toBe("ONBOARDING");
+  expect(classificationForTag("mockInterview", "INTERVIEW")).toBe("MOCK_INTERVIEW");
   expect(classificationForTag("other", "OFFER")).toBe("UNKNOWN");
 });
 
@@ -71,6 +74,7 @@ it("lists every tag by stage with a meaning", () => {
     "offer",
     "backgroundCheck",
     "joining",
+    "mockInterview",
     "other",
   ]);
   expect(tagMeaning.applicationRejected).toBe("Turned down before any interview.");

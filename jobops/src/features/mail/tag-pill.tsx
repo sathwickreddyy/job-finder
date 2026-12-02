@@ -1,5 +1,6 @@
 import {
   Award,
+  BookOpen,
   CalendarPlus,
   DoorOpen,
   FileX,
@@ -20,6 +21,7 @@ export const tagIcon: Record<MailTag, LucideIcon> = {
   referral: Handshake,
   interviewCall: CalendarPlus,
   interviewProcess: MessagesSquare,
+  mockInterview: BookOpen,
   offer: Award,
   applicationRejected: FileX,
   interviewRejected: MessageSquareX,
@@ -50,6 +52,11 @@ export const tagClass: Record<MailTag, { tonal: string; dot: string; text: strin
     tonal: "bg-tag-interview-process-container text-tag-interview-process",
     dot: "bg-tag-interview-process",
     text: "text-tag-interview-process",
+  },
+  mockInterview: {
+    tonal: "text-tag-other ring-1 ring-inset ring-border",
+    dot: "bg-tag-other",
+    text: "text-tag-other",
   },
   offer: {
     tonal: "bg-tag-offer-container text-tag-offer",
