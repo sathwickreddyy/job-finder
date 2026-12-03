@@ -405,14 +405,28 @@ describe.skipIf(!dbTests)("on-demand mail check", () => {
 
   it("the first Last N days fetch on a new inbox arrives handled", async () => {
     const own = await connection();
+    const [release] = await db
+      .select({ value: settings.value })
+      .from(settings)
+      .where(eq(settings.key, "mailCheckReleasedAt"));
+    const releaseAt = Date.parse(String(release?.value.at));
+    expect(Number.isFinite(releaseAt)).toBe(true);
+    const tenDays = 10 * 86_400_000;
     vi.spyOn(outlook, "folders").mockResolvedValue([]);
     const old = update(`${own.email}-first`);
     vi.spyOn(outlook, "scanMail").mockResolvedValue({
-      messages: [{ ...old, receivedAt: new Date(Date.now() - 20 * 86_400_000).toISOString() }],
+      messages: [{ ...old, receivedAt: new Date(releaseAt - tenDays).toISOString() }],
     });
-    const result = await checkMailStep({ lastDays: 30 });
-    expect(result.newAttention).toBe(0);
-    expect((await messages(own.email))[0].attentionState).toBe("DONE");
+    // Keep the historical message within the fetch window on any test database.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(releaseAt + tenDays));
+    try {
+      const result = await checkMailStep({ lastDays: 30 });
+      expect(result.newAttention).toBe(0);
+      expect((await messages(own.email))[0].attentionState).toBe("DONE");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("excludes an unreadable message instead of blocking the inbox", async () => {
