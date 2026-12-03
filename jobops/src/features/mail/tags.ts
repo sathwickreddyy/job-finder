@@ -6,6 +6,7 @@ export const mailTags = [
   "referral",
   "interviewCall",
   "interviewProcess",
+  "mockInterview",
   "offer",
   "applicationRejected",
   "interviewRejected",
@@ -22,6 +23,7 @@ const tagClassifications: Record<MailTag, MailClassification[]> = {
   referral: ["REFERRAL"],
   interviewCall: ["INTERVIEW", "ASSESSMENT"],
   interviewProcess: ["INTERVIEW_UPDATE"],
+  mockInterview: ["MOCK_INTERVIEW"],
   offer: ["OFFER"],
   applicationRejected: ["REJECTION"],
   interviewRejected: ["INTERVIEW_REJECTION"],
@@ -35,6 +37,7 @@ export const tagLabel: Record<MailTag, string> = {
   referral: "Referral",
   interviewCall: "Interview call",
   interviewProcess: "Interview process",
+  mockInterview: "Mock interview",
   offer: "Offer",
   applicationRejected: "Application rejected",
   interviewRejected: "Rejected after interview",
@@ -53,6 +56,7 @@ export const tagStage: Record<MailTag, TagStage> = {
   application: "applied",
   interviewCall: "interviewing",
   interviewProcess: "interviewing",
+  mockInterview: "other",
   offer: "offerJoining",
   backgroundCheck: "offerJoining",
   joining: "offerJoining",
@@ -73,6 +77,7 @@ export const tagMeaning: Record<MailTag, string> = {
   offer: "An offer or a conversation about one.",
   backgroundCheck: "Documents and checks after an offer.",
   joining: "Onboarding and first-day details.",
+  mockInterview: "Practice interviews and messages from Aced or Exponent.",
   other: "Job mail that fits none of these.",
 };
 export const tagsByStage = Object.keys(tagMeaning) as readonly MailTag[];
@@ -105,6 +110,7 @@ export const kindLabel: Record<MailClassification, string> = {
   UNKNOWN: "Message",
   REFERRAL: "Referral",
   INTERVIEW_UPDATE: "Interview update",
+  MOCK_INTERVIEW: "Mock interview",
   BACKGROUND_CHECK: "Background verification",
   ONBOARDING: "Joining",
 };

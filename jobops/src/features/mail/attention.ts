@@ -9,7 +9,7 @@ export function mailAttention(
   message: AttentionMessage,
 ): { reason: string; priority: number } | null {
   if (message.attentionState === "DONE") return null;
-  if (message.classification === "REJECTION" || message.classification === "INTERVIEW_REJECTION")
+  if (["REJECTION", "INTERVIEW_REJECTION", "MOCK_INTERVIEW"].includes(message.classification))
     return null;
   const text = `${message.subject}\n${message.snippet}\n${message.bodyText ?? ""}`;
   if (

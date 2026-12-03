@@ -1,4 +1,4 @@
-import { classifyMail } from "@/services/mail/classifier";
+import { classifyMail, mockInterviewReason } from "@/services/mail/classifier";
 import { currentMessageText } from "@/services/mail/providers/plain-text";
 import type { ScannedMessage } from "@/services/mail/providers/types";
 import { evaluateCompanyMail } from "./company-rules";
@@ -33,6 +33,21 @@ export function matchMail(
     applicationIds: [],
   });
   if (message.contextOnly) return excluded("Sent mail and drafts are context only");
+  const mockReason = mockInterviewReason(message);
+  if (mockReason) {
+    const received = Date.parse(message.receivedAt);
+    const baseline = Date.parse(context.baselineAt);
+    if (!Number.isFinite(received) || !Number.isFinite(baseline))
+      return excluded("Message date or latest-check baseline is missing; review separately");
+    return {
+      disposition:
+        options.seen || options.historical || received <= baseline ? "history" : "latest",
+      reason: mockReason,
+      evidence: [mockReason],
+      companyKeys: [],
+      applicationIds: [],
+    };
+  }
   const bodyText = currentMessageText(message.bodyText ?? "");
   const linkedin = /@(?:[a-z0-9-]+\.)*(?:linkedin\.com|linkedinmail\.com)$/i.test(message.sender);
   // Only an exact identity in the notification header or subject can match a

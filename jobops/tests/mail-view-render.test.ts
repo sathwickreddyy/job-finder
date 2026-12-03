@@ -92,6 +92,7 @@ const noTags = {
   referral: 0,
   interviewCall: 1,
   interviewProcess: 0,
+  mockInterview: 0,
   offer: 0,
   applicationRejected: 0,
   interviewRejected: 0,

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { RecordState } from "@/features/applications/phase";
 import type { MailItem } from "@/features/mail/mail-item";
 import { suggestHandling, suggestionFor } from "@/features/timeline/suggest";
+import { choiceOptions, defaultChoice } from "@/features/timeline/email-choice";
 
 const item = (patch: Partial<MailItem> = {}): MailItem => ({
   id: "mail-1",
@@ -39,6 +40,15 @@ const role = (id: string, patch: Partial<RecordState> = {}) => ({
 });
 
 describe("suggestHandling", () => {
+  it("lets the reader clear mock interview mail without choosing an employer or role", () => {
+    const mock = item({ tag: "mockInterview", kind: "Mock interview" });
+    const handling = suggestHandling(mock, [role("a")]);
+    expect(handling).toMatchObject({ applications: [], chosen: null, suggested: "info" });
+    expect(defaultChoice(mock, handling)).toEqual({ kind: "info" });
+    expect(choiceOptions(mock, handling, { canPlace: true }).map((option) => option.value)).toEqual(
+      ["info"],
+    );
+  });
   it("carries each role's requisition", () => {
     expect(suggestHandling(item(), [role("a")]).applications[0].requisition).toBe("REQ-a");
   });

@@ -1,6 +1,6 @@
 # JobOps
 
-JobOps is a personal job-search workspace for India. Use it to find and save an opening, prepare the right résumé, record an application, and track replies and interview rounds. The walkthrough below follows one real opening from start to finish.
+JobOps is a personal job-search workspace for India. Use it to find and save an opening, prepare the right résumé, record an application, and track replies and interview rounds. A separate mock-interview workspace keeps practice sessions and your question notes. The walkthrough below follows one real opening from start to finish.
 
 ## Start JobOps
 
@@ -68,6 +68,7 @@ Start with the highlighted box. JobOps keeps the exact job description and résu
 
 1. In **Mail**, open **Inboxes** and connect Gmail or Outlook with read-only access. See the [inbox setup instructions](jobops/docs/operator-reference.md#inbox-read-only-setup) if credentials are missing.
 2. Choose **Fetch new mail** and check each inbox's result. Search a company if you need to recover an earlier message.
+   Messages from Aced or Exponent and clearly identified practice messages appear under the **Mock interview** tag in **All job mail**. They stay outside employer application matching and outcome suggestions.
 3. Match the reply to the exact role. Check whether JobOps already applied an outcome. Each new email asks one question, **This email is about**: one of the company's roles (the role the email names comes first), **Nothing, just info**, **A new job to consider** or **A different company…**. A single button then says what it will save (for example **Add to CS ARIA** or **Save round scheduled for …**) and a line under it says where it will show. Use **Different update** for another outcome. Leave ambiguous mail open for review. The same bar and saves run on Mail, the company page and the phone, and agents use the same actions through the API, so every page stays in sync.
 4. **Coming up** at the top of All job mail lists only dated steps for the next 7 days (rounds, deadlines, follow-ups), one row each. With more than three roles, a company's role filters fold into one **Role** menu. The company list stays in view while the mail scrolls.
 
@@ -81,7 +82,13 @@ Start with the highlighted box. JobOps keeps the exact job description and résu
 4. In the round card, choose **Questions**, then **Add a question**. Write what they asked, how you answered and what the interviewer said in Markdown, with code blocks and tables, and mark how it went. Save with **Save question** or ⌘S. Keep longer prep notes in the application's **Notes** or the round's **Round notes**.
 5. Before the next round, open **Question library** from Applications to search and sort every question across companies. An agent can add a review to a question through the [interview questions API](jobops/docs/api/interview-questions.md); it shows with its source and never replaces your answer.
 
-**Mock interviews, design preview:** [Try the interactive options](http://127.0.0.1:3210/gallery/mock-interviews) for a separate practice-session tab, question notes and answer capture. Pick A or B in each section before the main workflow is built. Preview edits are temporary and the sample question notes are illustrative; they are not saved interviews. See the [preview notes](jobops/design/mock-interviews-preview.md).
+### Track practice in Mock interviews
+
+1. Open **Mock interviews** (**Mocks** on mobile), then **Add mock interview**. Choose the practice type and date/time in IST; add the platform and partner if known. **More details** holds status, meeting link and session reflection. A past date does not mark a session completed.
+2. Open its dated row and choose **Add question**. Write **What they asked**, **How I answered** and **Peer feedback**, switching sections without losing the draft. Markdown supports code, lists and tables; **Preview** shows the rendered notes. Choose **Save question** or use ⌘S/Ctrl+S.
+3. Revisit questions in the list beside the notes, or **Edit** a saved question. Your answer stays separate from peer feedback and later source-labelled reviews. Unsaved changes prompt before leaving; a stale editor cannot overwrite a newer saved record.
+
+Agents can record sessions and the questions/answers you share through the [mock interview API](jobops/docs/api/mock-interviews.md). Practice never creates employer rounds or application outcomes. The [A/B/B gallery reference](http://127.0.0.1:3210/gallery/mock-interviews) uses temporary, illustrative data.
 
 ## Show the supporting workflows
 

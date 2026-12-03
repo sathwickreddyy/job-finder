@@ -14,6 +14,7 @@ import {
 import type { CompanyMailRule } from "@/features/mail/company-rules";
 import type { MailContext } from "@/features/mail/context";
 import { ingestPage } from "@/features/mail/ingest";
+import { listMail } from "@/features/mail/mail-list";
 import type { MailConnection, ScannedMessage } from "@/services/mail/providers/types";
 import { assertE2eDatabase, dbTests } from "./helpers/e2e-db";
 
@@ -148,6 +149,36 @@ describe.skipIf(!dbTests)("one mail ingest path", () => {
       bodyText: "Thank you for your time. We have decided not to proceed with your application.",
       receivedAt: "2026-10-25T06:00:00Z",
     });
+
+  it("stores practice mail under its own tag without suggesting an employer application", async () => {
+    const own = await connection();
+    const withApplication = await withRound();
+    const { items } = await ingest(
+      own,
+      [
+        mail("practice", {
+          sender: "practice@mg.tryexponent.com",
+          subject: `${prefix} Oracle interview confirmation`,
+        }),
+      ],
+      { context: withApplication },
+    );
+    const [stored] = await messages(own.email);
+    const [event] = await db
+      .select()
+      .from(mailEvents)
+      .where(eq(mailEvents.mailMessageId, stored.id));
+    expect(stored).toMatchObject({
+      classification: "MOCK_INTERVIEW",
+      companyKey: null,
+      linkedApplicationId: null,
+    });
+    expect(event.type).toBe("MOCK_INTERVIEW");
+    expect(event.details).not.toHaveProperty("suggestedApplicationId");
+    expect(items).toEqual([expect.objectContaining({ tag: "mockInterview", companyKeys: [] })]);
+    const filtered = await listMail({ tag: "mockInterview", q: prefix }, withApplication);
+    expect(filtered.items.map((item) => item.id)).toEqual([stored.id]);
+  });
 
   it("sorts a new rejection after a recorded round as Rejected after interview", async () => {
     const own = await connection();

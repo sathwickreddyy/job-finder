@@ -96,4 +96,6 @@ it("POST include passes the company and refuses a missing one", async () => {
   expect((await include(json("POST", { company: "level ai" }), params)).status).toBe(200);
   expect(includeMail).toHaveBeenCalledWith(id, "level ai");
   expect((await include(json("POST", {}), params)).status).toBe(400);
+  expect((await include(json("POST", { tag: "mockInterview" }), params)).status).toBe(200);
+  expect(includeMail).toHaveBeenLastCalledWith(id, undefined);
 });

@@ -67,6 +67,7 @@ describe("triage buckets", () => {
       UNKNOWN: null,
       REFERRAL: "referred",
       INTERVIEW_UPDATE: "heard",
+      MOCK_INTERVIEW: null,
       BACKGROUND_CHECK: null,
       ONBOARDING: null,
       INTERVIEW_REJECTION: "rejected",

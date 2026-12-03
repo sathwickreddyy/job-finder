@@ -189,6 +189,7 @@ describe.skipIf(!dbTests)("company timeline", () => {
       referral: 0,
       interviewCall: 0,
       interviewProcess: 0,
+      mockInterview: 0,
       offer: 1,
       applicationRejected: 0,
       interviewRejected: 0,

@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState, type ReactNode } from "react";
+import Link from "next/link";
 import { CalendarDays, Check, ChevronDown, Clock3, MessageSquare, Plus } from "lucide-react";
 import { Button } from "@/components/ui";
 import { MarkdownView } from "@/components/markdown/markdown-view";
@@ -506,9 +507,9 @@ function Capture({ variant }: { variant: Choice }) {
 
 export default function MockInterviewGallery() {
   const [choices, setChoices] = useState<Record<string, Choice | null>>({
-    sessions: null,
-    workspace: null,
-    capture: null,
+    sessions: "A",
+    workspace: "B",
+    capture: "B",
   });
   const choose = (group: string, choice: Choice) =>
     setChoices((current) => ({ ...current, [group]: choice }));
@@ -573,11 +574,14 @@ export default function MockInterviewGallery() {
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">A place for practice.</h1>
         <p className="mt-4 max-w-prose text-base text-muted-foreground">
           A separate Mock interviews tab for your sessions, the questions you faced and how you
-          answered. Pick A or B in each section.
+          answered. Your selected design is A / B / B.
         </p>
         <p className="mt-3 text-sm text-muted-foreground">
           All session dates, questions and answers below are examples. Changes stay in this preview.
         </p>
+        <Button asChild className="mt-5">
+          <Link href="/mock-interviews">Open Mock interviews</Link>
+        </Button>
       </header>
       {blocks.map((block) => (
         <section key={block.id} aria-labelledby={`${block.id}-heading`} className="space-y-5">

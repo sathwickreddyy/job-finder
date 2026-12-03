@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { EditorState } from "@codemirror/state";
+import { Annotation, Compartment, EditorState } from "@codemirror/state";
 import {
   EditorView,
   drawSelection,
@@ -18,7 +18,13 @@ import {
   syntaxHighlighting,
 } from "@codemirror/language";
 import { closeBrackets, closeBracketsKeymap } from "@codemirror/autocomplete";
-import { defaultKeymap, history, historyKeymap, indentLess, indentMore } from "@codemirror/commands";
+import {
+  defaultKeymap,
+  history,
+  historyKeymap,
+  indentLess,
+  indentMore,
+} from "@codemirror/commands";
 import { searchKeymap } from "@codemirror/search";
 import { markdown, markdownLanguage } from "@codemirror/lang-markdown";
 import { languages } from "@codemirror/language-data";
@@ -36,16 +42,29 @@ const highlight = HighlightStyle.define([
   { tag: t.emphasis, fontStyle: "italic" },
   { tag: [t.link, t.url], color: "var(--link)" },
   { tag: [t.monospace], color: "var(--teal)" },
-  { tag: [t.processingInstruction, t.contentSeparator, t.list, t.quote], color: "var(--muted-foreground)" },
+  {
+    tag: [t.processingInstruction, t.contentSeparator, t.list, t.quote],
+    color: "var(--muted-foreground)",
+  },
   { tag: t.keyword, color: "var(--purple)" },
   { tag: [t.string, t.special(t.string)], color: "var(--teal)" },
   { tag: [t.number, t.bool, t.null], color: "var(--amber)" },
-  { tag: [t.comment, t.lineComment, t.blockComment], color: "var(--muted-foreground)", fontStyle: "italic" },
+  {
+    tag: [t.comment, t.lineComment, t.blockComment],
+    color: "var(--muted-foreground)",
+    fontStyle: "italic",
+  },
   { tag: [t.function(t.variableName), t.definition(t.variableName)], color: "var(--link)" },
 ]);
+const propSync = Annotation.define<boolean>();
 
 const surface = EditorView.theme({
-  "&": { height: "100%", backgroundColor: "transparent", color: "var(--foreground)", fontSize: "13px" },
+  "&": {
+    height: "100%",
+    backgroundColor: "transparent",
+    color: "var(--foreground)",
+    fontSize: "13px",
+  },
   "&.cm-focused": { outline: "none" },
   ".cm-scroller": {
     fontFamily: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
@@ -69,6 +88,7 @@ export function MarkdownEditor({
   placeholder,
   className,
   autoFocus = false,
+  readOnly = false,
 }: {
   value: string;
   onChange: (next: string) => void;
@@ -76,9 +96,11 @@ export function MarkdownEditor({
   placeholder?: string;
   className?: string;
   autoFocus?: boolean;
+  readOnly?: boolean;
 }) {
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
+  const access = useRef(new Compartment());
   const latest = useRef(value);
   const change = useRef(onChange);
   useEffect(() => {
@@ -96,6 +118,7 @@ export function MarkdownEditor({
       state: EditorState.create({
         doc: latest.current,
         extensions: [
+          access.current.of([EditorState.readOnly.of(readOnly), EditorView.editable.of(!readOnly)]),
           history(),
           drawSelection(),
           dropCursor(),
@@ -115,6 +138,7 @@ export function MarkdownEditor({
           EditorView.contentAttributes.of({ "aria-label": ariaLabel, spellcheck: "true" }),
           EditorView.updateListener.of((update) => {
             if (!update.docChanged) return;
+            if (update.transactions.some((transaction) => transaction.annotation(propSync))) return;
             const next = update.state.doc.toString();
             if (next !== latest.current) change.current(next);
           }),
@@ -136,9 +160,21 @@ export function MarkdownEditor({
   }, []);
 
   useEffect(() => {
+    view.current?.dispatch({
+      effects: access.current.reconfigure([
+        EditorState.readOnly.of(readOnly),
+        EditorView.editable.of(!readOnly),
+      ]),
+    });
+  }, [readOnly]);
+
+  useEffect(() => {
     const editor = view.current;
     if (!editor || editor.state.doc.toString() === value) return;
-    editor.dispatch({ changes: { from: 0, to: editor.state.doc.length, insert: value } });
+    editor.dispatch({
+      changes: { from: 0, to: editor.state.doc.length, insert: value },
+      annotations: propSync.of(true),
+    });
   }, [value]);
 
   return <div ref={host} className={className} />;

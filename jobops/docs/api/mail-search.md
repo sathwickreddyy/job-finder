@@ -45,6 +45,11 @@ stands. Call it again while `more` is `true`.
 overlap) is recovered history: it is stored and shown, already handled, and never counts
 toward `newAttention`.
 
+Mail from `aced.io` and `tryexponent.com` (including their subdomains) and clearly
+identified practice interviews are kept as **Mock interview**. Use
+`GET /api/v1/mail?tag=mockInterview` to list them. The sorter leaves these messages unassigned
+to companies and applications, and they produce no automatic application outcomes or suggested steps.
+
 ## Handle mail
 
 `GET /api/v1/mail/{id}` returns the kept email, its attention state, and its linked
@@ -77,7 +82,7 @@ and `outcome` payloads on `/handle` still work.
 
 `GET /api/v1/mail/dropped?since=<ISO time>&company=<key>` lists dropped mail decided since
 `since` (a fetch or search start), newest first, at most 200. `company` narrows it to one
-company key.
+company key, and `q` searches the sender and subject.
 
 ```json
 {
@@ -206,6 +211,10 @@ Other when no job event is recognised) and marks its ledger row kept. The sender
 the company's addresses unless many companies share it (personal mail, applicant tracking
 systems, job portals, background-check vendors); then the sender's name is offered as a
 keyword instead.
+
+Send `{ "tag": "mockInterview" }` to recover a dropped practice email without a company.
+JobOps verifies the classification against the email in the connected inbox, then keeps it as
+handled history. Recovering practice mail does not update company rules.
 
 ```json
 {

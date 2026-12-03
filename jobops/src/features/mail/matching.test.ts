@@ -56,6 +56,23 @@ const message: ScannedMessage = {
   folders: ["Spam"],
 };
 describe("production mail matching evidence", () => {
+  it("keeps practice mail without routing it to a company or a matching employer thread", () => {
+    const practice = {
+      ...message,
+      sender: "support@aced.io",
+      subject: "Invoice for your Acme practice session",
+    };
+    expect(
+      matchMail(practice, context, {
+        historical: false,
+        seen: false,
+        threadApplications: ["sde"],
+      }),
+    ).toMatchObject({ disposition: "latest", companyKeys: [], applicationIds: [] });
+    expect(matchMail(practice, context, { historical: true, seen: false }).disposition).toBe(
+      "history",
+    );
+  });
   it("does not apply an unrelated company's exclusion pattern to an unassigned application update", () => {
     const own = structuredClone(context);
     own.companies[0].rule.excludedTerms = ["engineer"];

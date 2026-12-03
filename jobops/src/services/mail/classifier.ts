@@ -1,4 +1,5 @@
 import type { mailClassifications } from "@/db/schema";
+import { currentMessageText } from "./providers/plain-text";
 
 export type MailClassification = (typeof mailClassifications)[number];
 export type MailClassificationResult = {
@@ -107,12 +108,36 @@ const fromVendor = (sender: string) => {
   return backgroundVendors.some((vendor) => domain === vendor || domain.endsWith(`.${vendor}`));
 };
 
-export function classifyMail(message: {
+type ClassifiableMail = {
   subject: string;
   bodyText?: string | null;
   snippet?: string | null;
   sender?: string | null;
-}): MailClassificationResult {
+};
+
+export function mockInterviewReason(message: ClassifiableMail): string | null {
+  if (
+    /@(?:[\w-]+\.)*(?:aced\.io|tryexponent\.com)>?$/i.test(message.sender?.trim() ?? "") ||
+    /(?<![\w.-])(?:aced\.io|tryexponent\.com)(?![\w-]|\.[\w-])/i.test(message.subject) ||
+    /\b(?:aced|exponent) (?:practice session|interview practice)\b/i.test(message.subject)
+  )
+    return "Aced or Exponent interview-practice mail";
+  if (/\b(?:(?:mock|practice|peer)[ -]+interviews?|peer[ -]+mock)\b/i.test(message.subject))
+    return "Practice interview named in the subject";
+  // A prep resource or quoted thread can mention practice without being a practice session.
+  if (
+    /\byour (?:mock|practice|peer)[ -]+interview (?:is|has been|was) (?:scheduled|confirmed|booked|rescheduled|cancel(?:l)?ed)\b/i.test(
+      currentMessageText(message.bodyText || message.snippet || ""),
+    )
+  )
+    return "Practice interview booking update";
+  return null;
+}
+
+export function classifyMail(message: ClassifiableMail): MailClassificationResult {
+  const mockReason = mockInterviewReason(message);
+  if (mockReason)
+    return { type: "MOCK_INTERVIEW", confidence: 0.95, reasons: [mockReason], relevant: true };
   if (message.sender && fromVendor(message.sender))
     return {
       type: "BACKGROUND_CHECK",

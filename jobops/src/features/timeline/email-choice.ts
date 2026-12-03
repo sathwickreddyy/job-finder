@@ -51,7 +51,7 @@ export function choiceOptions(
   if (item.tag === "opportunity" && !linked)
     extra.push({ value: "opening", label: "A new job to consider", choice: { kind: "opening" } });
   extra.push({ value: "info", label: "Nothing, just info", choice: { kind: "info" } });
-  if (canPlace)
+  if (canPlace && item.tag !== "mockInterview")
     extra.push({ value: "company", label: "A different company…", choice: { kind: "company" } });
   return [...roles, ...extra];
 }

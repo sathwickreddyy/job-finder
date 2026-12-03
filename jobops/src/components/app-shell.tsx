@@ -11,6 +11,7 @@ import {
   Home,
   Inbox,
   Moon,
+  MessagesSquare,
   Search,
   Sun,
   UserRound,
@@ -18,6 +19,7 @@ import {
 import { cn } from "@/lib/utils";
 import { LoadingProvider } from "@/components/loading/overlay";
 import { SnackbarProvider } from "@/components/snackbar";
+import { installHistoryIndices } from "@/lib/history-index";
 
 const navigation = [
   { label: "Home", href: "/", icon: Home, routes: [] },
@@ -30,6 +32,7 @@ const navigation = [
   { label: "Resumes", href: "/resumes", icon: FileText, routes: ["/resume-prompt"] },
   { label: "Companies", href: "/companies", icon: Building2, routes: [] },
   { label: "Applications", href: "/applications", icon: BriefcaseBusiness, routes: [] },
+  { label: "Mock interviews", href: "/mock-interviews", icon: MessagesSquare, routes: [] },
 ];
 function subscribe(callback: () => void) {
   window.addEventListener("storage", callback);
@@ -60,8 +63,9 @@ export function AppShell({
     (pathname === "/applications" &&
       (searchParams.get("emails") === "1" || searchParams.get("tab") === "emails"));
   // Workspaces with side-by-side panes use the wider frame.
-  const wide = pathname === "/mail" || pathname === "/resumes";
+  const wide = pathname === "/mail" || pathname === "/resumes" || pathname === "/mock-interviews";
   const light = useSyncExternalStore(subscribe, snapshot, () => false);
+  useEffect(installHistoryIndices, []);
   useEffect(() => {
     document.documentElement.dataset.theme = light ? "light" : "dark";
   }, [light]);
@@ -191,7 +195,7 @@ export function AppShell({
             aria-label="Mobile navigation"
             className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card px-2 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:hidden"
           >
-            <div className="mx-auto grid max-w-lg grid-cols-3">
+            <div className="mx-auto grid max-w-lg grid-cols-4">
               {[
                 {
                   label: "Overview",
@@ -205,6 +209,12 @@ export function AppShell({
                   href: "/applications",
                   icon: BriefcaseBusiness,
                   active: pathname.startsWith("/applications") && !emailsActive,
+                },
+                {
+                  label: "Mocks",
+                  href: "/mock-interviews",
+                  icon: MessagesSquare,
+                  active: pathname.startsWith("/mock-interviews"),
                 },
               ].map(({ label, href, icon: Icon, active }) => (
                 <Link
